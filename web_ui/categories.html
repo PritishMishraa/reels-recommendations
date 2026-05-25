@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recommendations by Category</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #f5f5f5;
+      --text: #222;
+      --card-bg: #fff;
+      --card-border: #e8eaed;
+      --input-border: #ccc;
+      --btn-bg: #f8f8f8;
+      --btn-hover-bg: #eee;
+      --muted-text: #666;
+      --heading: #333;
+      --count-bg: #e8eaed;
+      --count-text: #666;
+      --chip-bg: #e8eaed;
+      --chip-text: #333;
+      --chip-high-bg: #e6f4ea;
+      --chip-high-text: #137333;
+      --chip-medium-bg: #fef7e0;
+      --chip-medium-text: #b06000;
+      --chip-low-bg: #fce8e6;
+      --chip-low-text: #a50e0e;
+      --link: #1a73e8;
+      --nav-active: #333;
+    }
+    .dark {
+      --bg: #121212;
+      --text: #e0e0e0;
+      --card-bg: #1e1e1e;
+      --card-border: #333;
+      --input-border: #555;
+      --btn-bg: #333;
+      --btn-hover-bg: #444;
+      --muted-text: #aaa;
+      --heading: #e0e0e0;
+      --count-bg: #3c4043;
+      --count-text: #aaa;
+      --chip-bg: #3c4043;
+      --chip-text: #e0e0e0;
+      --chip-high-bg: #1a5c2a;
+      --chip-high-text: #81c995;
+      --chip-medium-bg: #5c4a1a;
+      --chip-medium-text: #fdd663;
+      --chip-low-bg: #5c1a1a;
+      --chip-low-text: #f28b82;
+      --link: #8ab4f8;
+      --nav-active: #e0e0e0;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    header {
+      margin-bottom: 20px;
+    }
+    header h1 {
+      margin: 0 0 12px;
+      font-size: 22px;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .controls input {
+      padding: 8px 10px;
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      font-size: 14px;
+      min-width: 220px;
+      background: var(--card-bg);
+      color: var(--text);
+    }
+    .controls button {
+      padding: 8px 12px;
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      background: var(--btn-bg);
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .controls button:hover { background: var(--btn-hover-bg); }
+    .status {
+      font-size: 13px;
+      color: var(--muted-text);
+      margin-top: 8px;
+    }
+    .category-section {
+      margin-bottom: 24px;
+    }
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .category-header h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--heading);
+    }
+    .category-header .count {
+      font-size: 13px;
+      color: var(--count-text);
+      background: var(--count-bg);
+      padding: 2px 10px;
+      border-radius: 12px;
+    }
+    .recommendations {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .rec-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rec-card .name {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+    }
+    .rec-card .type {
+      font-size: 12px;
+      color: var(--muted-text);
+    }
+    .rec-card .context {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.5;
+      flex: 1;
+    }
+    .rec-card .meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .chip {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      background: var(--chip-bg);
+      color: var(--chip-text);
+    }
+    .chip-confidence-high { background: var(--chip-high-bg); color: var(--chip-high-text); }
+    .chip-confidence-medium { background: var(--chip-medium-bg); color: var(--chip-medium-text); }
+    .chip-confidence-low { background: var(--chip-low-bg); color: var(--chip-low-text); }
+    .source {
+      font-size: 12px;
+      color: var(--link);
+      text-decoration: none;
+    }
+    .source:hover { text-decoration: underline; }
+    .nav {
+      display: flex; gap: 8px; margin-bottom: 12px;
+    }
+    .nav a {
+      font-size: 13px; color: var(--link); text-decoration: none; padding: 2px 0;
+    }
+    .nav a:hover { text-decoration: underline; }
+    .nav a.active { color: var(--nav-active); font-weight: 600; cursor: default; text-decoration: none; }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted-text);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h1>Recommendations by Category</h1>
+        <button id="themeToggle" title="Toggle dark mode" style="padding:4px 8px;border:1px solid var(--input-border);border-radius:6px;background:var(--btn-bg);cursor:pointer;font-size:12px;color:var(--text);">Dark</button>
+      </div>
+      <div class="nav">
+        <a href="/">Browser</a>
+        <a href="/web_ui/categories.html" class="active">By Category</a>
+      </div>
+      <div class="controls">
+        <input id="search" type="text" placeholder="Search recommendations…" />
+        <button id="refresh" title="Reload data">Refresh</button>
+      </div>
+      <div class="status" id="status">Loading…</div>
+    </header>
+    <div id="content"></div>
+  </div>
+
+  <script>
+    const $ = (sel, el = document) => el.querySelector(sel);
+    const themeToggle = $('#themeToggle');
+    function applyTheme(theme) {
+      if (theme === 'dark') {
+        document.body.classList.add('dark');
+        document.documentElement.style.colorScheme = 'dark';
+        if (themeToggle) themeToggle.textContent = 'Light';
+      } else {
+        document.body.classList.remove('dark');
+        document.documentElement.style.colorScheme = 'light';
+        if (themeToggle) themeToggle.textContent = 'Dark';
+      }
+    }
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme) {
+      applyTheme(savedTheme);
+    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      applyTheme('dark');
+    }
+    if (themeToggle) {
+      themeToggle.addEventListener('click', () => {
+        const isDark = document.body.classList.contains('dark');
+        const newTheme = isDark ? 'light' : 'dark';
+        applyTheme(newTheme);
+        localStorage.setItem('theme', newTheme);
+      });
+    }
+
+    let records = [];
+
+    async function loadData() {
+      $('#status').textContent = 'Loading…';
+      $('#content').innerHTML = '';
+      try {
+        const res = await fetch('/output/recommendations.json');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!Array.isArray(data)) throw new Error('Expected an array');
+        records = data;
+        if (records.length === 0) {
+          $('#status').textContent = 'No records found.';
+          $('#content').innerHTML = `
+            <div class="empty-state">
+              <div style="font-size:48px;margin-bottom:12px;opacity:0.5;">😶</div>
+              <p>No recommendations yet.</p>
+              <p style="font-size:13px;opacity:0.7;margin-top:4px;">Run the pipeline to generate data.</p>
+            </div>
+          `;
+        } else {
+          render();
+        }
+      } catch (err) {
+        if (err.message.includes('404')) {
+          $('#status').textContent = 'No data generated.';
+          $('#content').innerHTML = `
+            <div class="empty-state">
+              <div style="font-size:48px;margin-bottom:12px;opacity:0.5;">😶</div>
+              <p>No recommendations yet.</p>
+              <p style="font-size:13px;opacity:0.7;margin-top:4px;">Run the pipeline to generate data.</p>
+            </div>
+          `;
+        } else {
+          $('#status').textContent = 'Error loading recommendations.json: ' + err.message;
+          $('#content').innerHTML = '<div class="empty-state">Could not load data.</div>';
+        }
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function confidenceClass(confidence) {
+      const c = String(confidence || '').toLowerCase();
+      if (c === 'high') return 'chip-confidence-high';
+      if (c === 'medium') return 'chip-confidence-medium';
+      if (c === 'low') return 'chip-confidence-low';
+      return '';
+    }
+
+    function safeHttpUrl(value) {
+      try {
+        const url = new URL(String(value || '').trim());
+        return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function render() {
+      const q = $('#search').value.trim().toLowerCase();
+
+      // Flatten recommendations and attach record metadata
+      const items = [];
+      for (const r of records) {
+        const recs = r.recommendations || [];
+        for (const rec of recs) {
+          if (q) {
+            const hay = [
+              r.category,
+              rec.name,
+              rec.type,
+              rec.context,
+              rec.confidence,
+              rec.evidence,
+            ].join(' ').toLowerCase();
+            if (!hay.includes(q)) continue;
+          }
+          items.push({ record: r, rec });
+        }
+      }
+
+      // Group by record category
+      const groups = new Map();
+      for (const item of items) {
+        const cat = item.record.category || 'Uncategorized';
+        if (!groups.has(cat)) groups.set(cat, []);
+        groups.get(cat).push(item);
+      }
+
+      // Sort categories alphabetically
+      const sortedCats = [...groups.keys()].sort((a, b) => a.localeCompare(b));
+
+      if (sortedCats.length === 0) {
+        $('#status').textContent = 'No matching recommendations.';
+        $('#content').innerHTML = '<div class="empty-state">No recommendations match your search.</div>';
+        return;
+      }
+
+      const totalRecs = items.length;
+      const totalRecords = new Set(items.map(i => i.record.id)).size;
+      $('#status').textContent = `${totalRecs} recommendation(s) from ${totalRecords} record(s)`;
+
+      const frag = document.createDocumentFragment();
+      for (const cat of sortedCats) {
+        const section = document.createElement('div');
+        section.className = 'category-section';
+        const list = groups.get(cat);
+        section.innerHTML = `
+          <div class="category-header">
+            <h2>${escapeHtml(cat)}</h2>
+            <span class="count">${list.length}</span>
+          </div>
+          <div class="recommendations"></div>
+        `;
+        const grid = section.querySelector('.recommendations');
+        for (const { record, rec } of list) {
+          const card = document.createElement('div');
+          card.className = 'rec-card';
+          const sourceUrl = safeHttpUrl(record.url);
+          const sourceLink = sourceUrl
+            ? `<a class="source" href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(record.id)}</a>`
+            : `<span class="source" style="color:var(--muted-text);cursor:default;">${escapeHtml(record.id)}</span>`;
+          const creator = rec.creator ? ` • ${escapeHtml(rec.creator)}` : '';
+          card.innerHTML = `
+            <div class="name">${escapeHtml(rec.name)}</div>
+            <div class="type">${escapeHtml(rec.type)}${creator}</div>
+            <div class="context">${escapeHtml(rec.context || '')}</div>
+            <div class="meta">
+              <span class="chip ${confidenceClass(rec.confidence)}">${escapeHtml(rec.confidence || '')} confidence</span>
+              <span class="chip">${escapeHtml(rec.evidence || '')}</span>
+              ${sourceLink}
+            </div>
+          `;
+          grid.appendChild(card);
+        }
+        frag.appendChild(section);
+      }
+
+      const content = $('#content');
+      content.innerHTML = '';
+      content.appendChild(frag);
+    }
+
+    $('#search').addEventListener('input', render);
+    $('#refresh').addEventListener('click', loadData);
+
+    loadData();
+  </script>
+</body>
+</html>

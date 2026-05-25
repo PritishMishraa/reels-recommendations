@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Recommendation Browser</title>
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+            :root {
+                --bg: #f5f5f5;
+                --text: #222;
+                --sidebar-bg: #fff;
+                --border: #ddd;
+                --card-bg: #fafafa;
+                --card-border: #eee;
+                --card-active-bg: #eef4ff;
+                --card-active-border: #bcd4ff;
+                --section-bg: #fff;
+                --section-heading: #333;
+                --muted-text: #666;
+                --link: #1a73e8;
+                --btn-bg: #f8f8f8;
+                --btn-hover-bg: #eee;
+                --input-border: #ccc;
+                --rec-card-bg: #f8f9fa;
+                --rec-card-border: #e8eaed;
+                --chip-bg: #e8eaed;
+                --chip-text: #333;
+                --badge-cat-bg: #e8f0fe;
+                --badge-cat-text: #174ea6;
+                --badge-rev-bg: #fce8e6;
+                --badge-rev-text: #a50e0e;
+                --badge-count-bg: #e6f4ea;
+                --badge-count-text: #137333;
+                --review-bg: #fce8e6;
+                --review-border: #f5b7b1;
+                --review-text: #7c1c1c;
+                --frame-box-bg: #fff;
+                --transcript-bg: #f8f9fa;
+                --status-text: #555;
+                --table-border: #e8eaed;
+                --th-text: #5f6368;
+                --usage-metric-bg: #f8f9fa;
+                --usage-metric-border: #e8eaed;
+                --cost-summary-bg: #fafafa;
+                --nav-active: #333;
+            }
+            .dark {
+                --bg: #121212;
+                --text: #e0e0e0;
+                --sidebar-bg: #1e1e1e;
+                --border: #333;
+                --card-bg: #2a2a2a;
+                --card-border: #333;
+                --card-active-bg: #1a3a5c;
+                --card-active-border: #4a7ac2;
+                --section-bg: #1e1e1e;
+                --section-heading: #e0e0e0;
+                --muted-text: #aaa;
+                --link: #8ab4f8;
+                --btn-bg: #333;
+                --btn-hover-bg: #444;
+                --input-border: #555;
+                --rec-card-bg: #2a2a2a;
+                --rec-card-border: #333;
+                --chip-bg: #3c4043;
+                --chip-text: #e0e0e0;
+                --badge-cat-bg: #1a3a5c;
+                --badge-cat-text: #8ab4f8;
+                --badge-rev-bg: #5c1a1a;
+                --badge-rev-text: #f28b82;
+                --badge-count-bg: #1a5c2a;
+                --badge-count-text: #81c995;
+                --review-bg: #3c1c1c;
+                --review-border: #5c2a2a;
+                --review-text: #f28b82;
+                --frame-box-bg: #1e1e1e;
+                --transcript-bg: #2a2a2a;
+                --status-text: #aaa;
+                --table-border: #3c4043;
+                --th-text: #aaa;
+                --usage-metric-bg: #2a2a2a;
+                --usage-metric-border: #3c4043;
+                --cost-summary-bg: #2a2a2a;
+                --nav-active: #e0e0e0;
+            }
+            body {
+                margin: 0;
+                font-family:
+                    system-ui,
+                    -apple-system,
+                    Segoe UI,
+                    Roboto,
+                    sans-serif;
+                background: var(--bg);
+                color: var(--text);
+            }
+            .app {
+                display: grid;
+                grid-template-columns: 320px 1fr;
+                height: 100vh;
+                overflow: hidden;
+            }
+            .sidebar {
+                background: var(--sidebar-bg);
+                border-right: 1px solid var(--border);
+                display: flex;
+                flex-direction: column;
+                height: 100vh;
+            }
+            .sidebar-header {
+                padding: 16px;
+                border-bottom: 1px solid var(--card-border);
+            }
+            .sidebar-header h1 {
+                margin: 0 0 8px;
+                font-size: 18px;
+            }
+            .nav {
+                display: flex;
+                gap: 8px;
+                margin-bottom: 12px;
+            }
+            .nav a {
+                font-size: 13px;
+                color: var(--link);
+                text-decoration: none;
+                padding: 2px 0;
+            }
+            .nav a:hover {
+                text-decoration: underline;
+            }
+            .nav a.active {
+                color: var(--nav-active);
+                font-weight: 600;
+                cursor: default;
+                text-decoration: none;
+            }
+            .controls {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .controls input,
+            .controls select {
+                padding: 8px 10px;
+                border: 1px solid var(--input-border);
+                border-radius: 8px;
+                font-size: 14px;
+                background: var(--sidebar-bg);
+                color: var(--text);
+            }
+            .controls .row {
+                display: flex;
+                gap: 8px;
+            }
+            .controls button {
+                padding: 8px 12px;
+                border: 1px solid var(--input-border);
+                border-radius: 8px;
+                background: var(--btn-bg);
+                cursor: pointer;
+                font-size: 14px;
+                color: var(--text);
+            }
+            .controls button:hover {
+                background: var(--btn-hover-bg);
+            }
+            .record-list {
+                flex: 1;
+                overflow-y: auto;
+                padding: 8px;
+            }
+            .record-item {
+                padding: 12px;
+                border-radius: 10px;
+                cursor: pointer;
+                border: 1px solid var(--card-border);
+                margin-bottom: 8px;
+                background: var(--card-bg);
+            }
+            .record-item:hover,
+            .record-item.active {
+                background: var(--card-active-bg);
+                border-color: var(--card-active-border);
+            }
+            .record-item .id {
+                font-size: 12px;
+                color: var(--muted-text);
+                word-break: break-all;
+            }
+            .record-item .meta {
+                margin-top: 6px;
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                flex-wrap: wrap;
+            }
+            .badge {
+                display: inline-block;
+                padding: 2px 8px;
+                border-radius: 12px;
+                font-size: 12px;
+                font-weight: 600;
+            }
+            .badge-category {
+                background: var(--badge-cat-bg);
+                color: var(--badge-cat-text);
+            }
+            .badge-review {
+                background: var(--badge-rev-bg);
+                color: var(--badge-rev-text);
+            }
+            .badge-count {
+                background: var(--badge-count-bg);
+                color: var(--badge-count-text);
+            }
+            .main {
+                overflow-y: auto;
+                padding: 24px;
+            }
+            .empty-state {
+                text-align: center;
+                padding: 60px 20px;
+                color: var(--muted-text);
+            }
+            .detail-header {
+                margin-bottom: 16px;
+            }
+            .detail-header h2 {
+                margin: 0 0 10px;
+                font-size: 22px;
+                word-break: break-all;
+            }
+            .detail-header a {
+                color: var(--link);
+                text-decoration: none;
+            }
+            .detail-header a:hover {
+                text-decoration: underline;
+            }
+            .section {
+                background: var(--section-bg);
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                padding: 16px;
+                margin-bottom: 16px;
+            }
+            .section h3 {
+                margin: 0 0 10px;
+                font-size: 16px;
+                color: var(--section-heading);
+            }
+            .review-banner {
+                background: var(--review-bg);
+                border: 1px solid var(--review-border);
+                color: var(--review-text);
+                border-radius: 10px;
+                padding: 12px 14px;
+                margin-bottom: 16px;
+            }
+            .review-banner strong {
+                display: block;
+                margin-bottom: 4px;
+            }
+            .recommendations {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+                gap: 12px;
+            }
+            .rec-card {
+                background: var(--rec-card-bg);
+                border: 1px solid var(--rec-card-border);
+                border-radius: 10px;
+                padding: 12px;
+            }
+            .rec-card .name {
+                font-weight: 700;
+                font-size: 15px;
+                margin-bottom: 4px;
+            }
+            .rec-card .type {
+                font-size: 12px;
+                color: var(--muted-text);
+                margin-bottom: 6px;
+            }
+            .rec-card .context {
+                font-size: 13px;
+                color: var(--text);
+                margin-bottom: 8px;
+                line-height: 1.4;
+            }
+            .rec-card .meta {
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+            .chip {
+                font-size: 12px;
+                padding: 2px 8px;
+                border-radius: 12px;
+                background: var(--chip-bg);
+                color: var(--chip-text);
+            }
+            .frames {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+                gap: 12px;
+            }
+            .frame-box {
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                overflow: hidden;
+                background: var(--frame-box-bg);
+            }
+            .frame-box img {
+                width: 100%;
+                height: auto;
+                display: block;
+            }
+            .frame-box .caption {
+                padding: 8px;
+                font-size: 12px;
+                color: var(--muted-text);
+                text-align: center;
+            }
+            .frame-box img {
+                cursor: zoom-in;
+            }
+            .lightbox {
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.85);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 1000;
+                opacity: 0;
+                visibility: hidden;
+                transition:
+                    opacity 0.2s ease,
+                    visibility 0.2s ease;
+            }
+            .lightbox.active {
+                opacity: 1;
+                visibility: visible;
+            }
+            .lightbox img {
+                max-width: 92vw;
+                max-height: 92vh;
+                object-fit: contain;
+                border-radius: 8px;
+                cursor: zoom-out;
+                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            }
+
+            .frame-missing {
+                padding: 20px;
+                text-align: center;
+                color: var(--muted-text);
+                font-size: 14px;
+            }
+            .transcript-excerpt {
+                font-size: 14px;
+                line-height: 1.6;
+                color: var(--text);
+            }
+            .transcript-full {
+                margin-top: 10px;
+                padding: 12px;
+                background: var(--transcript-bg);
+                border-radius: 8px;
+                white-space: pre-wrap;
+                font-family:
+                    ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+                font-size: 13px;
+                line-height: 1.5;
+                max-height: 400px;
+                overflow-y: auto;
+                color: var(--text);
+            }
+            .btn-link {
+                display: inline-block;
+                margin-top: 8px;
+                color: var(--link);
+                cursor: pointer;
+                font-size: 14px;
+            }
+            .status {
+                padding: 8px 16px;
+                font-size: 13px;
+                color: var(--status-text);
+            }
+            .cost-summary {
+                padding: 10px 16px;
+                border-bottom: 1px solid var(--card-border);
+                font-size: 13px;
+                color: var(--text);
+                background: var(--cost-summary-bg);
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 6px 10px;
+            }
+            .cost-summary .label {
+                color: var(--muted-text);
+                font-size: 12px;
+            }
+            .cost-summary .value {
+                font-weight: 700;
+            }
+            .cost-summary .meta {
+                grid-column: 1 / -1;
+                font-size: 12px;
+                color: var(--muted-text);
+                margin-top: 2px;
+            }
+            .usage-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+                gap: 10px;
+            }
+            .usage-metric {
+                background: var(--usage-metric-bg);
+                border: 1px solid var(--usage-metric-border);
+                border-radius: 8px;
+                padding: 10px;
+            }
+            .usage-metric .label {
+                font-size: 12px;
+                color: var(--muted-text);
+                margin-bottom: 4px;
+            }
+            .usage-metric .value {
+                font-size: 16px;
+                font-weight: 700;
+            }
+            @media (max-width: 900px) {
+                .app {
+                    grid-template-columns: 1fr;
+                }
+                .sidebar {
+                    height: 40vh;
+                    border-right: none;
+                    border-bottom: 1px solid var(--border);
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="app">
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <h1>Recommendations</h1>
+                        <button id="themeToggle" title="Toggle dark mode" style="padding:4px 8px;border:1px solid var(--input-border);border-radius:6px;background:var(--btn-bg);cursor:pointer;font-size:12px;color:var(--text);">Dark</button>
+                    </div>
+                    <div class="nav">
+                        <a href="/" class="active">Browser</a>
+                        <a href="/web_ui/categories.html">By Category</a>
+                    </div>
+                    <div class="controls">
+                        <input id="search" type="text" placeholder="Search…" />
+                        <div class="row">
+                            <select id="category">
+                                <option value="">All categories</option>
+                            </select>
+                            <button id="refresh" title="Reload data">
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="status" id="status">Loading…</div>
+                <div
+                    class="cost-summary"
+                    id="costSummary"
+                    style="display: none"
+                ></div>
+                <div class="record-list" id="recordList"></div>
+            </aside>
+            <main class="main" id="main">
+                <div class="empty-state">
+                    <p>Select a record from the list to view details.</p>
+                </div>
+            </main>
+        </div>
+
+        <div class="lightbox" id="lightbox">
+            <img src="" alt="Enlarged frame" id="lightboxImg" />
+        </div>
+
+        <script>
+            const $ = (sel, el = document) => el.querySelector(sel);
+            const themeToggle = $("#themeToggle");
+            function applyTheme(theme) {
+                if (theme === "dark") {
+                    document.body.classList.add("dark");
+                    document.documentElement.style.colorScheme = "dark";
+                    if (themeToggle) themeToggle.textContent = "Light";
+                } else {
+                    document.body.classList.remove("dark");
+                    document.documentElement.style.colorScheme = "light";
+                    if (themeToggle) themeToggle.textContent = "Dark";
+                }
+            }
+            const savedTheme = localStorage.getItem("theme");
+            if (savedTheme) {
+                applyTheme(savedTheme);
+            } else if (
+                window.matchMedia &&
+                window.matchMedia("(prefers-color-scheme: dark)").matches
+            ) {
+                applyTheme("dark");
+            }
+            if (themeToggle) {
+                themeToggle.addEventListener("click", () => {
+                    const isDark = document.body.classList.contains("dark");
+                    const newTheme = isDark ? "light" : "dark";
+                    applyTheme(newTheme);
+                    localStorage.setItem("theme", newTheme);
+                });
+            }
+
+            let records = [];
+            let runSummary = null;
+            let selectedId = null;
+            let lightboxImages = [];
+            let currentLightboxIndex = 0;
+
+            async function loadData() {
+                $("#status").textContent = "Loading…";
+                $("#recordList").innerHTML = "";
+                try {
+                    const res = await fetch("/output/recommendations.json");
+                    if (!res.ok) throw new Error("HTTP " + res.status);
+                    const data = await res.json();
+                    if (!Array.isArray(data))
+                        throw new Error("Expected an array");
+                    records = data.sort((a, b) => b.id.localeCompare(a.id));
+                    runSummary = await loadRunSummary();
+                    if (records.length === 0) {
+                        $("#status").textContent = "No records found.";
+                        $("#recordList").innerHTML = `
+            <div class="empty-state">
+              <div style="font-size:40px;margin-bottom:12px;opacity:0.5;">😶</div>
+              <p>No recommendations yet.</p>
+              <p style="font-size:13px;opacity:0.7;margin-top:4px;">Run the pipeline to generate data.</p>
+            </div>
+          `;
+                        $("#main").innerHTML = `
+            <div class="empty-state">
+              <div style="font-size:56px;margin-bottom:16px;opacity:0.5;">😶</div>
+              <p style="font-size:16px;font-weight:500;">No data available</p>
+              <p style="font-size:14px;opacity:0.7;margin-top:8px;">The pipeline hasn't generated any recommendations.</p>
+              <p style="font-size:13px;opacity:0.5;margin-top:16px;">Expected: output/recommendations.json</p>
+            </div>
+          `;
+                    } else {
+                        $("#status").textContent =
+                            `${records.length} record(s)`;
+                        renderCostSummary();
+                        populateCategories();
+                        renderList();
+                        if (records.length > 0 && !selectedId) {
+                            selectRecord(records[0].id);
+                        }
+                    }
+                } catch (err) {
+                    $("#costSummary").style.display = "none";
+                    if (err.message.includes("404")) {
+                        $("#status").textContent = "No data generated.";
+                        $("#recordList").innerHTML = `
+            <div class="empty-state">
+              <div style="font-size:40px;margin-bottom:12px;opacity:0.5;">😶</div>
+              <p>No recommendations yet.</p>
+              <p style="font-size:13px;opacity:0.7;margin-top:4px;">Run the pipeline to generate data.</p>
+            </div>
+          `;
+                        $("#main").innerHTML = `
+            <div class="empty-state">
+              <div style="font-size:56px;margin-bottom:16px;opacity:0.5;">😶</div>
+              <p style="font-size:16px;font-weight:500;">No data generated</p>
+              <p style="font-size:14px;opacity:0.7;margin-top:8px;">The pipeline hasn't generated any recommendations yet.</p>
+              <p style="font-size:13px;opacity:0.5;margin-top:16px;">Expected: output/recommendations.json</p>
+            </div>
+          `;
+                    } else {
+                        $("#status").textContent =
+                            "Error loading recommendations.json: " +
+                            err.message;
+                        $("#recordList").innerHTML =
+                            '<div class="empty-state">Could not load data.</div>';
+                        $("#main").innerHTML =
+                            '<div class="empty-state"><p>Could not load recommendations.json.</p><p>' +
+                            escapeHtml(err.message) +
+                            "</p></div>";
+                    }
+                }
+            }
+
+            async function loadRunSummary() {
+                try {
+                    const res = await fetch("/output/run_summary.json", {
+                        cache: "no-store",
+                    });
+                    if (!res.ok) return null;
+                    return await res.json();
+                } catch {
+                    return null;
+                }
+            }
+
+            function formatMoney(value) {
+                const num = Number(value || 0);
+                if (num === 0) return "$0.00";
+                if (num < 0.01) return "$" + num.toFixed(6);
+                return "$" + num.toFixed(2);
+            }
+
+            function formatNumber(value) {
+                return Number(value || 0).toLocaleString();
+            }
+
+            function renderCostSummary() {
+                const el = $("#costSummary");
+                if (!runSummary) {
+                    el.style.display = "none";
+                    return;
+                }
+                const runCost =
+                    runSummary.run_ai_usage && runSummary.run_ai_usage.cost;
+                const indexedCost =
+                    runSummary.indexed_ai_usage &&
+                    runSummary.indexed_ai_usage.cost;
+                const metaParts = [];
+                if (runSummary.run_id)
+                    metaParts.push("Run: " + runSummary.run_id);
+                if (runSummary.command) metaParts.push(runSummary.command);
+                if (runSummary.created_at)
+                    metaParts.push(
+                        new Date(runSummary.created_at).toLocaleString(),
+                    );
+                const itemInfo = [];
+                if (runSummary.items_processed != null)
+                    itemInfo.push(runSummary.items_processed + " processed");
+                if (runSummary.indexed_items != null)
+                    itemInfo.push(runSummary.indexed_items + " indexed");
+                el.style.display = "grid";
+                el.innerHTML = `
+        <div>
+          <div class="label">This run</div>
+          <div class="value">${formatMoney(runCost)}</div>
+        </div>
+        <div>
+          <div class="label">All time</div>
+          <div class="value">${formatMoney(indexedCost)}</div>
+        </div>
+        ${metaParts.length ? `<div class="meta">${escapeHtml(metaParts.join(" • "))}</div>` : ""}
+        ${itemInfo.length ? `<div class="meta">${escapeHtml(itemInfo.join(" • "))}</div>` : ""}
+      `;
+            }
+
+            function populateCategories() {
+                const set = new Set(
+                    records.map((r) => r.category).filter(Boolean),
+                );
+                const sel = $("#category");
+                // keep first option
+                const first = sel.options[0];
+                sel.innerHTML = "";
+                sel.appendChild(first);
+                [...set].sort().forEach((cat) => {
+                    const opt = document.createElement("option");
+                    opt.value = cat;
+                    opt.textContent = cat;
+                    sel.appendChild(opt);
+                });
+            }
+
+            function escapeHtml(text) {
+                const div = document.createElement("div");
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            function safeHttpUrl(value) {
+                try {
+                    const url = new URL(String(value || "").trim());
+                    return url.protocol === "http:" || url.protocol === "https:"
+                        ? url.href
+                        : null;
+                } catch {
+                    return null;
+                }
+            }
+
+            function renderList() {
+                const q = $("#search").value.trim().toLowerCase();
+                const cat = $("#category").value;
+                const list = $("#recordList");
+                list.innerHTML = "";
+
+                const filtered = records.filter((r) => {
+                    const matchesCat = !cat || r.category === cat;
+                    if (!matchesCat) return false;
+                    if (!q) return true;
+                    const hay = [
+                        r.id,
+                        r.summary,
+                        r.category,
+                        r.review_notes,
+                        ...(r.recommendations || []).map((rec) =>
+                            [rec.name, rec.type, rec.context].join(" "),
+                        ),
+                    ]
+                        .join(" ")
+                        .toLowerCase();
+                    return hay.includes(q);
+                });
+
+                if (filtered.length === 0) {
+                    list.innerHTML =
+                        '<div class="empty-state">No matching records.</div>';
+                    return;
+                }
+
+                filtered.forEach((r) => {
+                    const el = document.createElement("div");
+                    el.className =
+                        "record-item" + (r.id === selectedId ? " active" : "");
+                    const recCount = (r.recommendations || []).length;
+                    const reviewBadge = r.needs_review
+                        ? '<span class="badge badge-review">Review</span>'
+                        : "";
+                    el.innerHTML = `
+          <div class="id">${escapeHtml(r.id)}</div>
+          <div class="meta">
+            ${r.category ? `<span class="badge badge-category">${escapeHtml(r.category)}</span>` : ""}
+            ${reviewBadge}
+            <span class="badge badge-count">${recCount} rec${recCount === 1 ? "" : "s"}</span>
+          </div>
+        `;
+                    el.addEventListener("click", () => selectRecord(r.id));
+                    list.appendChild(el);
+                });
+            }
+
+            function selectRecord(id) {
+                selectedId = id;
+                renderList();
+                const r = records.find((x) => x.id === id);
+                if (!r) return;
+                renderDetail(r);
+            }
+
+            function renderDetail(r) {
+                const recs = r.recommendations || [];
+                const reviewBanner = r.needs_review
+                    ? `<div class="review-banner"><strong>Needs Review</strong>${escapeHtml(r.review_notes || "")}</div>`
+                    : "";
+
+                const categoryMeta =
+                    r.category_source && r.category_source.raw_category
+                        ? `<div style="font-size:12px;color:var(--muted-text);margin-top:4px;">Raw category: ${escapeHtml(r.category_source.raw_category)} • ${escapeHtml(r.category_source.model || "")}</div>`
+                        : "";
+
+                const recCards = recs
+                    .map(
+                        (rec) => `
+        <div class="rec-card">
+          <div class="name">${escapeHtml(rec.name)}</div>
+          <div class="type">${escapeHtml(rec.type)}${rec.creator ? " • " + escapeHtml(rec.creator) : ""}</div>
+          <div class="context">${escapeHtml(rec.context)}</div>
+          <div class="meta">
+            <span class="chip">${escapeHtml(rec.confidence)} confidence</span>
+            <span class="chip">${escapeHtml(rec.evidence)}</span>
+          </div>
+        </div>
+      `,
+                    )
+                    .join("");
+                const usage = r.ai_usage || {};
+                const tokens = usage.tokens || {};
+                const cache = tokens.cache || {};
+                const calls = usage.calls || [];
+                const safeDetailUrl = safeHttpUrl(r.url);
+                const detailLink = safeDetailUrl
+                    ? `<a href="${escapeHtml(safeDetailUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.url)}</a>`
+                    : `<span>${escapeHtml(r.url || "")}</span>`;
+                const callRows = calls
+                    .map((c, i) => {
+                        const ct = c.tokens || {};
+                        const cc = ct.cache || {};
+                        return `<tr>
+          <td style="padding:6px 8px;border-bottom:1px solid var(--table-border);font-size:12px;">${escapeHtml(c.stage)}</td>
+          <td style="padding:6px 8px;border-bottom:1px solid var(--table-border);font-size:12px;">${escapeHtml(c.backend)}</td>
+          <td style="padding:6px 8px;border-bottom:1px solid var(--table-border);font-size:12px;">${escapeHtml(c.model)}</td>
+          <td style="padding:6px 8px;border-bottom:1px solid var(--table-border);font-size:12px;text-align:right;">${formatMoney(c.cost)}</td>
+          <td style="padding:6px 8px;border-bottom:1px solid var(--table-border);font-size:12px;text-align:right;">${formatNumber(ct.total)}</td>
+        </tr>`;
+                    })
+                    .join("");
+                const callsSection = calls.length
+                    ? `
+        <details style="margin-top:10px;">
+          <summary style="font-size:13px;color:var(--link);cursor:pointer;">Call breakdown (${calls.length})</summary>
+          <div style="overflow-x:auto;margin-top:8px;">
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <thead>
+                <tr style="text-align:left;">
+                  <th style="padding:6px 8px;border-bottom:1px solid var(--table-border);font-weight:600;color:var(--th-text);">Stage</th>
+                  <th style="padding:6px 8px;border-bottom:1px solid var(--table-border);font-weight:600;color:var(--th-text);">Backend</th>
+                  <th style="padding:6px 8px;border-bottom:1px solid var(--table-border);font-weight:600;color:var(--th-text);">Model</th>
+                  <th style="padding:6px 8px;border-bottom:1px solid var(--table-border);font-weight:600;color:var(--th-text);text-align:right;">Cost</th>
+                  <th style="padding:6px 8px;border-bottom:1px solid var(--table-border);font-weight:600;color:var(--th-text);text-align:right;">Tokens</th>
+                </tr>
+              </thead>
+              <tbody>${callRows}</tbody>
+            </table>
+          </div>
+        </details>
+      `
+                    : "";
+                const usageSection =
+                    usage.cost !== undefined
+                        ? `
+        <div class="section">
+          <h3>AI Usage</h3>
+          <div class="usage-grid">
+            <div class="usage-metric"><div class="label">Cost</div><div class="value">${formatMoney(usage.cost)}</div></div>
+            <div class="usage-metric"><div class="label">Total tokens</div><div class="value">${formatNumber(tokens.total)}</div></div>
+            <div class="usage-metric"><div class="label">Input tokens</div><div class="value">${formatNumber(tokens.input)}</div></div>
+            <div class="usage-metric"><div class="label">Output tokens</div><div class="value">${formatNumber(tokens.output)}</div></div>
+            <div class="usage-metric"><div class="label">Reasoning</div><div class="value">${formatNumber(tokens.reasoning)}</div></div>
+            <div class="usage-metric"><div class="label">Cache read</div><div class="value">${formatNumber(cache.read)}</div></div>
+            <div class="usage-metric"><div class="label">Cache write</div><div class="value">${formatNumber(cache.write)}</div></div>
+          </div>
+          ${callsSection}
+        </div>
+      `
+                        : "";
+
+                const main = $("#main");
+                main.innerHTML = `
+        <div class="detail-header">
+          <h2>${escapeHtml(r.id)}</h2>
+          ${detailLink}
+          ${categoryMeta}
+        </div>
+        ${reviewBanner}
+        <div class="section">
+          <h3>Summary</h3>
+          <p>${escapeHtml(r.summary || "No summary.")}</p>
+        </div>
+        <div class="section">
+          <h3>Recommendations (${recs.length})</h3>
+          <div class="recommendations">${recCards || "<p>No recommendations extracted.</p>"}</div>
+        </div>
+        ${usageSection}
+        <div class="section">
+          <h3>Frames</h3>
+          <div class="frames" id="frames"></div>
+        </div>
+        <div class="section">
+          <h3>Transcript</h3>
+          <div class="transcript-excerpt">${escapeHtml(r.transcript_excerpt || "No excerpt available.")}</div>
+          <div class="btn-link" id="toggleTranscript">Show full transcript</div>
+          <div id="transcriptPanel" style="display:none;"></div>
+        </div>
+      `;
+
+                loadFrames(r);
+                setupTranscript(r);
+            }
+
+            function openLightbox(index) {
+                currentLightboxIndex = index;
+                showLightboxImage();
+                $("#lightbox").classList.add("active");
+                document.body.style.overflow = "hidden";
+            }
+
+            function showLightboxImage() {
+                $("#lightboxImg").src = lightboxImages[currentLightboxIndex];
+            }
+
+            function closeLightbox() {
+                $("#lightbox").classList.remove("active");
+                document.body.style.overflow = "";
+            }
+
+            $("#lightbox").addEventListener("click", (e) => {
+                if (
+                    e.target === e.currentTarget ||
+                    e.target.id === "lightboxImg"
+                ) {
+                    closeLightbox();
+                }
+            });
+
+            document.addEventListener("keydown", (e) => {
+                if (!$ ("#lightbox").classList.contains("active")) return;
+                if (e.key === "Escape") closeLightbox();
+                if (e.key === "ArrowLeft") {
+                    currentLightboxIndex =
+                        (currentLightboxIndex - 1 + lightboxImages.length) %
+                        lightboxImages.length;
+                    showLightboxImage();
+                }
+                if (e.key === "ArrowRight") {
+                    currentLightboxIndex =
+                        (currentLightboxIndex + 1) % lightboxImages.length;
+                    showLightboxImage();
+                }
+            });
+
+            function loadFrames(r) {
+                const container = $("#frames");
+                if (!container) return;
+                lightboxImages = [];
+                if (!r.artifacts || !r.artifacts.frames) {
+                    container.innerHTML =
+                        '<div class="frame-missing">No frame artifacts defined.</div>';
+                    return;
+                }
+                const base = "/" + r.artifacts.frames;
+                // Try loading sheets sequentially until one fails
+                let idx = 1;
+                let found = 0;
+                const tryLoad = () => {
+                    const num = String(idx).padStart(2, "0");
+                    const src = `${base}/sheet_${num}.jpg`;
+                    const img = new Image();
+                    img.onload = () => {
+                        lightboxImages.push(src);
+                        const imageIndex = lightboxImages.length - 1;
+                        const box = document.createElement("div");
+                        box.className = "frame-box";
+                        box.innerHTML = `<img src="${escapeHtml(src)}" alt="Frame sheet ${num}" /><div class="caption">sheet_${num}.jpg</div>`;
+                        const imgEl = box.querySelector("img");
+                        imgEl.addEventListener("click", () =>
+                            openLightbox(imageIndex),
+                        );
+                        container.appendChild(box);
+                        found++;
+                        idx++;
+                        tryLoad();
+                    };
+                    img.onerror = () => {
+                        if (found === 0) {
+                            container.innerHTML =
+                                '<div class="frame-missing">No frame sheets found for this record.</div>';
+                        }
+                    };
+                    img.src = src;
+                };
+                tryLoad();
+            }
+
+            function setupTranscript(r) {
+                const toggle = $("#toggleTranscript");
+                const panel = $("#transcriptPanel");
+                if (!toggle || !panel) return;
+                let loaded = false;
+                toggle.addEventListener("click", async () => {
+                    if (panel.style.display === "none") {
+                        panel.style.display = "block";
+                        toggle.textContent = "Hide full transcript";
+                        if (
+                            !loaded &&
+                            r.artifacts &&
+                            r.artifacts.transcript_txt
+                        ) {
+                            loaded = true;
+                            panel.innerHTML =
+                                '<div style="color:var(--muted-text);padding:8px 0;">Loading transcript…</div>';
+                            try {
+                                const res = await fetch(
+                                    "/" + r.artifacts.transcript_txt,
+                                );
+                                if (!res.ok)
+                                    throw new Error("HTTP " + res.status);
+                                const text = await res.text();
+                                panel.innerHTML = `<div class="transcript-full">${escapeHtml(text)}</div>`;
+                            } catch (err) {
+                                panel.innerHTML =
+                                    '<div style="color:var(--badge-rev-text);">Failed to load transcript: ' +
+                                    escapeHtml(err.message) +
+                                    "</div>";
+                            }
+                        }
+                    } else {
+                        panel.style.display = "none";
+                        toggle.textContent = "Show full transcript";
+                    }
+                });
+            }
+
+            $("#search").addEventListener("input", renderList);
+            $("#category").addEventListener("change", renderList);
+            $("#refresh").addEventListener("click", loadData);
+
+            loadData();
+        </script>
+    </body>
+</html>
