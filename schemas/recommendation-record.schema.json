@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "url",
+    "category",
+    "summary",
+    "recommendations",
+    "needs_review",
+    "review_notes",
+    "artifacts",
+    "transcript_excerpt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string"
+    },
+    "category": {
+      "$ref": "#/$defs/broadCategory"
+    },
+    "category_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category"],
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/broadCategory"
+        },
+        "raw_category": {
+          "type": ["string", "null"]
+        },
+        "model": {
+          "type": "string"
+        }
+      }
+    },
+    "summary": {
+      "type": "string"
+    },
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "type", "creator", "context", "evidence", "confidence"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "creator": {
+            "type": ["string", "null"]
+          },
+          "context": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string",
+            "enum": ["transcript", "frames", "both"]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": ["high", "medium", "low"]
+          }
+        }
+      }
+    },
+    "needs_review": {
+      "type": "boolean"
+    },
+    "review_notes": {
+      "type": "string"
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["frames", "transcript_txt"],
+      "properties": {
+        "media_type": {
+          "type": "string",
+          "enum": ["video", "image"]
+        },
+        "media": {
+          "type": "string"
+        },
+        "audio": {
+          "type": "string"
+        },
+        "frames": {
+          "type": "string"
+        },
+        "transcript_txt": {
+          "type": "string"
+        },
+        "transcript_srt": {
+          "type": "string"
+        },
+        "transcript_json": {
+          "type": "string"
+        }
+      }
+    },
+    "transcript_excerpt": {
+      "type": "string"
+    },
+    "ai_usage": {
+      "$ref": "#/$defs/aiUsage"
+    }
+  },
+  "$defs": {
+    "aiUsage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cost", "tokens", "calls"],
+      "properties": {
+        "cost": {
+          "type": "number"
+        },
+        "tokens": {
+          "$ref": "#/$defs/aiTokens"
+        },
+        "calls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": ["stage", "backend", "model", "cost", "tokens"],
+            "properties": {
+              "stage": {
+                "type": "string"
+              },
+              "backend": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              },
+              "session_id": {
+                "type": ["string", "null"]
+              },
+              "cost": {
+                "type": "number"
+              },
+              "tokens": {
+                "$ref": "#/$defs/aiTokens"
+              }
+            }
+          }
+        }
+      }
+    },
+    "aiTokens": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "total": {
+          "type": "integer"
+        },
+        "input": {
+          "type": "integer"
+        },
+        "output": {
+          "type": "integer"
+        },
+        "reasoning": {
+          "type": "integer"
+        },
+        "cache": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "read": {
+              "type": "integer"
+            },
+            "write": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "broadCategory": {
+      "type": "string",
+      "enum": [
+        "Music",
+        "TV Shows",
+        "Movies",
+        "Anime",
+        "Books",
+        "Articles",
+        "YouTube",
+        "Podcasts",
+        "Apps",
+        "Tools",
+        "Products",
+        "Places",
+        "Food & Drink",
+        "Fashion",
+        "Health & Fitness",
+        "Habits",
+        "Accounts",
+        "Mixed Media",
+        "No Clear Recommendation",
+        "Other"
+      ]
+    }
+  }
+}

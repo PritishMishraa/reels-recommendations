@@ -1,0 +1,25 @@
+[project]
+name = "reels-recommendations"
+version = "0.1.0"
+description = "Local pipeline for extracting recommendations from saved Instagram reels and posts."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "ruff>=0.13.0",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "I",
+    "UP",
+]
+

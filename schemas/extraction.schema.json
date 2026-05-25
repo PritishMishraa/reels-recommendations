@@ -1,0 +1,49 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["category", "summary", "recommendations", "needs_review", "review_notes"],
+  "properties": {
+    "category": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "type", "creator", "context", "evidence", "confidence"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "creator": {
+            "type": ["string", "null"]
+          },
+          "context": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string",
+            "enum": ["transcript", "frames", "both"]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": ["high", "medium", "low"]
+          }
+        }
+      }
+    },
+    "needs_review": {
+      "type": "boolean"
+    },
+    "review_notes": {
+      "type": "string"
+    }
+  }
+}

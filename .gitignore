@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+
+# Local pipeline artifacts and private scraped data
+downloads/
+processed/
+output/
+debug/
+models/
+data/items/
+data/queue/
